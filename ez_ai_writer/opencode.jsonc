@@ -1,0 +1,12 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  // 寫作助理只需要讀寫這個資料夾的檔案和看網頁，不需要執行電腦指令。
+  "permissions": [
+    { "action": "edit", "resource": "*", "effect": "allow" },
+    { "action": "webfetch", "resource": "*", "effect": "allow" },
+    { "action": "shell", "resource": "*", "effect": "deny" },
+    { "action": "execute", "resource": "*", "effect": "deny" }
+  ],
+  // 網路搜尋預設關閉（需要另外申請搜尋服務）。詳細設定開好搜尋後，AI 會把這行改成 true。
+  "websearch": false
+}

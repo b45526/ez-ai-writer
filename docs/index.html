@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ez-ai-writer｜第一次用 AI 助理，就從寫一篇文章開始</title>
+<meta name="description" content="給完全沒用過 AI 助理的人：下載一個資料夾、打一句「開始」，AI 會一步一步帶你寫出能直接貼上的文章，順便學會用 AI 管理自己的專案。免費、開源。">
+<style>
+:root{
+  --ink:#1f1d1a; --soft:#5f5a53; --line:#e9e4dc; --bg:#faf7f2; --card:#fff;
+  --brand:#e8590c; --brand-soft:#fdeee4; --ok:#2b8a3e; --note:#fff8db; --note-line:#f0d36b;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.8 -apple-system,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--brand)}
+.wrap{max-width:880px;margin:0 auto;padding:0 20px}
+nav{position:sticky;top:0;z-index:5;background:rgba(250,247,242,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:18px;align-items:center;height:56px;overflow-x:auto;white-space:nowrap}
+nav b{margin-right:auto;font-size:17px}
+nav a{color:var(--soft);text-decoration:none;font-size:15px}
+nav a:hover{color:var(--brand)}
+header{padding:72px 0 48px}
+.kicker{display:inline-block;background:var(--brand-soft);color:var(--brand);font-size:14px;font-weight:700;padding:4px 12px;border-radius:99px}
+h1{font-size:clamp(30px,5.4vw,46px);line-height:1.3;margin:18px 0 14px;letter-spacing:.01em}
+h1 em{font-style:normal;color:var(--brand)}
+.lead{font-size:19px;color:var(--soft);max-width:640px;margin:0}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border-radius:12px;font-weight:700;text-decoration:none;font-size:17px}
+.btn.main{background:var(--brand);color:#fff}
+.btn.main:hover{background:#cf4f0a}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.tiny{font-size:14px;color:var(--soft);margin-top:12px}
+section{padding:56px 0;border-top:1px solid var(--line)}
+h2{font-size:28px;line-height:1.4;margin:0 0 8px}
+h2 small{display:block;font-size:15px;color:var(--brand);font-weight:700;letter-spacing:.08em;margin-bottom:4px}
+.sub{color:var(--soft);margin:0 0 28px}
+h3{font-size:19px;margin:0 0 6px}
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.card p{margin:0;color:var(--soft);font-size:16px}
+.num{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;font-weight:700;margin-bottom:10px}
+kbd{font:inherit;background:#fff;border:1px solid #d8d1c6;border-bottom-width:3px;border-radius:7px;padding:1px 8px;font-weight:700;color:var(--ink)}
+/* 流程 */
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;counter-reset:f}
+.step{position:relative;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 14px 14px}
+.step::before{counter-increment:f;content:counter(f);position:absolute;top:-12px;left:14px;background:var(--ink);color:#fff;font-size:13px;font-weight:700;width:24px;height:24px;border-radius:50%;display:grid;place-items:center}
+.step b{display:block;font-size:17px;margin-top:4px}
+.step span{font-size:14px;color:var(--soft);line-height:1.6;display:block;margin-top:4px}
+.step.you{border-color:var(--brand);background:var(--brand-soft)}
+.step.you::after{content:"要你回一次";position:absolute;top:-11px;right:12px;font-size:12px;background:var(--brand);color:#fff;padding:1px 8px;border-radius:99px}
+/* 對話示範 */
+.chat{background:#2a2723;border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:12px;font-size:15px;line-height:1.7}
+.msg{max-width:88%;padding:12px 15px;border-radius:14px;white-space:pre-line}
+.ai{background:#3a3631;color:#f3efe9;align-self:flex-start;border-top-left-radius:4px}
+.ai strong{color:#ffd27a}
+.me{background:var(--brand);color:#fff;align-self:flex-end;border-top-right-radius:4px;font-weight:700}
+.chat .who{font-size:12px;opacity:.6;display:block;margin-bottom:2px}
+/* 完稿示意 */
+.mock{background:#f4f2ee;border-radius:16px;padding:16px;border:1px solid var(--line);font-size:15px}
+.mock .bar{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:10px 10px 0 0;padding:10px 14px;border-bottom:1px solid #eee}
+.mock .pill{background:var(--brand);color:#fff;border-radius:7px;padding:3px 10px;font-size:13px}
+.mock .body{background:#fff;border-radius:0 0 10px 10px;padding:12px 14px;color:var(--soft)}
+.mock .warn{background:var(--note);border:1px solid var(--note-line);border-radius:10px;padding:8px 14px;margin-bottom:10px}
+.mock .ver{color:var(--soft);margin:0 0 8px}.mock .ver b{color:var(--brand)}
+.mock .hist{background:#fff;border-radius:10px;padding:8px 14px;margin-top:10px;font-weight:700}
+.mock .hist div{font-weight:400;color:var(--soft);padding:4px 0;border-top:1px solid #eee}
+ul.clean{list-style:none;padding:0;margin:0}
+ul.clean li{padding:10px 0 10px 30px;position:relative;border-bottom:1px dashed var(--line)}
+ul.clean li::before{content:"✓";position:absolute;left:4px;color:var(--ok);font-weight:700}
+.say{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.say span{background:#fff;border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:15px}
+/* 關卡 */
+.levels{display:grid;gap:10px}
+.lv{display:grid;grid-template-columns:76px 1fr;gap:14px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+.lv .tag{font-weight:700;color:var(--brand);font-size:15px}
+.lv .learn{display:inline-block;margin-top:6px;font-size:14px;background:var(--brand-soft);color:#9a3b06;border-radius:8px;padding:2px 10px}
+.lv p{margin:0;color:var(--soft);font-size:16px}
+/* 資料夾 */
+pre.tree{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;font:15px/1.9 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-x:auto;margin:0}
+pre.tree i{font-style:normal;color:var(--soft)}
+pre.tree b{color:var(--brand)}
+details.faq{background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px 20px;margin-bottom:10px}
+details.faq summary{cursor:pointer;font-weight:700;padding:12px 0}
+details.faq p{margin:0 0 14px;color:var(--soft)}
+.callout{background:var(--note);border:1px solid var(--note-line);border-radius:14px;padding:16px 20px}
+footer{padding:40px 0 60px;color:var(--soft);font-size:14px;border-top:1px solid var(--line)}
+@media (max-width:560px){
+  header{padding:48px 0 32px}
+  .lv{grid-template-columns:1fr;gap:4px}
+  section{padding:44px 0}
+}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <b>ez-ai-writer</b>
+  <a href="#start">開始</a>
+  <a href="#flow">流程</a>
+  <a href="#final">完稿</a>
+  <a href="#grow">越用越懂你</a>
+  <a href="#faq">常見問題</a>
+</div></nav>
+
+<header><div class="wrap">
+  <span class="kicker">免費・開源・繁體中文</span>
+  <h1>第一次用 AI 助理，<br>就從<em>寫一篇文章</em>開始</h1>
+  <p class="lead">下載一個資料夾、打一句「開始」。AI 會問你 3 個問題、幫你查資料、寫出能直接貼到部落格和社群的文章。寫著寫著，你也學會怎麼用 AI 管理自己的專案。</p>
+  <div class="cta">
+    <a class="btn main" href="https://github.com/b45526/ez-ai-writer/archive/refs/heads/main.zip">⬇ 下載寫作資料夾</a>
+    <a class="btn ghost" href="範例/文章/範例_手機拍商品照/完稿.html">先看成品長怎樣 →</a>
+  </div>
+  <p class="tiny">不用會寫程式、不用付費。需要一台 Windows 或 Mac 電腦。</p>
+</div></header>
+
+<section><div class="wrap">
+  <h2><small>WHY</small>為什麼從寫文章開始？</h2>
+  <p class="sub">AI 助理（agent）不只會聊天，還會讀檔案、寫檔案、照你訂的規則做事。寫一篇文章是最小、最快看到成果的練習。</p>
+  <div class="grid g3">
+    <div class="card"><h3>📝 馬上有成果</h3><p>第一次大約 15 分鐘，就拿到一篇能貼上的文章，不是一堆聊天紀錄。</p></div>
+    <div class="card"><h3>📁 東西都在你電腦</h3><p>每篇文章一個資料夾，進度、紀錄、版本都存在本機，隔天打開接著做。</p></div>
+    <div class="card"><h3>🔧 可以自己調</h3><p>AI 照著資料夾裡的檔案做事。改檔案，就改了 AI 的習慣。這就是用 AI 管專案的開始。</p></div>
+  </div>
+</div></section>
+
+<section id="start"><div class="wrap">
+  <h2><small>START</small>開始只要 3 步</h2>
+  <p class="sub">第一次大約 10 分鐘準備，之後每次打開就能寫。</p>
+  <div class="grid g3">
+    <div class="card"><span class="num">1</span><h3>裝 OpenCode</h3><p>到 <a href="https://opencode.ai/download">opencode.ai/download</a> 下載桌面版並安裝。它是一個免費的 AI 助理程式，裡面有免費模型可以用。</p></div>
+    <div class="card"><span class="num">2</span><h3>下載寫作資料夾</h3><p>按上面的「下載寫作資料夾」，解壓縮後，找到裡面的 <b>ez_ai_writer</b> 資料夾，放到你好找的地方（例如桌面）。</p></div>
+    <div class="card"><span class="num">3</span><h3>打開，打「開始」</h3><p>打開 OpenCode，把 <b>ez_ai_writer</b> 資料夾拖進去（或用「開啟資料夾」選它），模型選單選 <b>Free</b> 裡任一個，在輸入框打 <kbd>開始</kbd>。</p></div>
+  </div>
+  <p class="tiny">資料夾裡的「先看我.txt」也寫了同樣的步驟。中間跳出確認視窗時，按「允許」就好。</p>
+</div></section>
+
+<section id="flow"><div class="wrap">
+  <h2><small>FLOW</small>接下來會發生什麼</h2>
+  <p class="sub">整個過程你只需要回答問題，和在構想好了之後回一個「寫」。</p>
+  <div class="flow">
+    <div class="step"><b>選方式</b><span>簡單開始（問 3 題）或詳細設定（讀者、平台、口氣）</span></div>
+    <div class="step"><b>回答 3 題</b><span>想寫什麼、寫給誰、你的經驗。不知道就打「照建議」</span></div>
+    <div class="step"><b>AI 查資料</b><span>找 2 篇相關文章，只記重點和出處</span></div>
+    <div class="step you"><b>看構想</b><span>標題、大綱一頁看完，沒問題回「寫」</span></div>
+    <div class="step"><b>拿到完稿</b><span>雙擊完稿檔，按複製、貼到平台</span></div>
+  </div>
+
+  <div class="grid g2" style="margin-top:28px;align-items:start">
+    <div>
+      <h3>AI 怎麼問你？</h3>
+      <p style="color:var(--soft);margin:0 0 12px;font-size:16px">一次最多 3 題，都有選項，第一個是建議。你只要在輸入框打代號，打一段話也可以。</p>
+      <ul class="clean">
+        <li>每則訊息最多 5 行，粗體那行就是要你做的事</li>
+        <li>回答模糊、說「隨便」，AI 就用建議值往下做</li>
+        <li>文章不會塞在對話裡，AI 只告訴你檔案在哪</li>
+        <li>打字慢？Windows 按 <kbd>Win</kbd>+<kbd>H</kbd>、Mac 按兩下 <kbd>Fn</kbd> 用說的</li>
+      </ul>
+    </div>
+    <div class="chat" aria-label="對話示範">
+      <div class="msg ai"><span class="who">AI</span>寫之前問你 3 件事：
+1. 想寫什麼？
+   A. 蛋糕買回家可以放多久（建議）
+   B. 生日蛋糕怎麼挑
+2. 主要寫給誰看？
+   A. 第一次訂蛋糕的客人（建議）
+3. 你自己有什麼相關經驗？一句就好
+<strong>要你做的：回答這 3 題。</strong></div>
+      <div class="msg me">1A 2A 3 我開甜點店 6 年</div>
+      <div class="msg ai"><span class="who">AI</span>我理解為：寫「蛋糕買回家可以放多久」，給第一次訂蛋糕的客人看。我去查資料，約 2 分鐘。</div>
+    </div>
+  </div>
+</div></section>
+
+<section id="final"><div class="wrap">
+  <h2><small>RESULT</small>完稿長這樣</h2>
+  <p class="sub">每篇文章的「完稿」是一個網頁檔，雙擊就用瀏覽器打開。一篇文章同時有部落格、粉專、IG 等版本。</p>
+  <div class="grid g2" style="align-items:start">
+    <div class="mock" aria-label="完稿頁示意">
+      <p class="ver">現在是 <b>第 2 版</b>　這版改了：開頭縮短</p>
+      <div class="warn">⚠ 請確認（不用複製）<br><span style="color:var(--soft)">・營業時間要你自己確認</span></div>
+      <div class="bar"><b>部落格</b><span>約 1,350 字　<span class="pill">複製內文</span></span></div>
+      <div class="body">用手機拍出乾淨的商品照：5 個步驟<br>〔在這裡放圖片：窗邊的拍攝位置〕</div>
+      <div class="hist">▸ 版本紀錄（2 版）
+        <div>第 2 版　開頭縮短（你說：開頭太長）</div>
+        <div>第 1 版　第一次寫好</div>
+      </div>
+    </div>
+    <div>
+      <ul class="clean">
+        <li><b>按「複製」就能貼</b>：部落格保留標題粗體，社群版是純文字</li>
+        <li><b>字數自動算</b>：超過平台上限會變紅色提醒</li>
+        <li><b>黃色區塊</b>：AI 不確定、要你自己確認的事</li>
+        <li><b>虛線框</b>：建議放圖片的位置，寫著要拍什麼</li>
+        <li><b>版本紀錄</b>：每改一次存一版，平常收起來，點開就看得到舊版</li>
+      </ul>
+      <div class="cta" style="margin-top:18px">
+        <a class="btn ghost" href="範例/文章/範例_手機拍商品照/完稿.html">範例：手機拍商品照（有 2 個版本）</a>
+        <a class="btn ghost" href="範例/文章/範例_台北一日輕旅行/完稿.html">範例：台北一日輕旅行</a>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2><small>EDIT</small>想改？直接說</h2>
+  <p class="sub">不用自己動手改文章，回到 OpenCode 跟 AI 說哪裡不好就好。每改一次都會存成新的一版，舊版不會不見。</p>
+  <div class="grid g2">
+    <div class="card">
+      <h3>常見的說法</h3>
+      <div class="say"><span>第二段太長</span><span>開頭換一個</span><span>加一個生活中的例子</span><span>口氣輕鬆一點</span><span>改成 IG 版</span><span>回到第 1 版</span><span>已經發了</span></div>
+    </div>
+    <div class="card">
+      <h3>像遊戲的存檔點</h3>
+      <p>工程師用 git 保存每一次修改，這裡用最簡單的方式做到同一件事：新的版本加在後面，舊的一字不動。改壞了，打「回到第 1 版」就回去了。</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="grow"><div class="wrap">
+  <h2><small>GROW</small>越用越懂你</h2>
+  <p class="sub">AI 不會一次教你全部。每寫一篇，它會在最後提一個新東西，你想學再學，跳過也沒關係。</p>
+  <div class="levels">
+    <div class="lv"><span class="tag">第 1 篇</span><div><p>回答 3 題，拿到第一篇完稿。</p><span class="learn">學到：跟 AI 對話就能做事</span></div></div>
+    <div class="lv"><span class="tag">第一次改</span><div><p>說哪裡不好，看到第 2 版和版本紀錄。</p><span class="learn">學到：每次修改都有紀錄，可以回去</span></div></div>
+    <div class="lv"><span class="tag">說第 2 次</span><div><p>同一種要求說了兩次，AI 會問「要我記住嗎？」，記在 <b>設定.md</b>，你也能自己打開改。</p><span class="learn">學到：AI 的習慣寫在檔案裡，你可以自己調</span></div></div>
+    <div class="lv"><span class="tag">隔天</span><div><p>打開同一個資料夾打「繼續」，AI 讀進度接著做。</p><span class="learn">學到：專案在資料夾裡，AI 讀檔就能接手</span></div></div>
+    <div class="lv"><span class="tag">第 3 篇後</span><div><p>說「做成模板」，常寫的文章變成你自己的模板，以後一句「用我的店休公告」就照做。</p><span class="learn">學到：自己擴充 AI（做自己的技能）</span></div></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2><small>FOLDER</small>資料夾裡有什麼</h2>
+  <p class="sub">你平常只需要開兩種檔：每篇的「構想」和「完稿」。其他是給 AI 看的。</p>
+<pre class="tree">ez_ai_writer/
+├─ 先看我.txt              <i>← 怎麼開始</i>
+├─ 文章/
+│  └─ 蛋糕保存期限/
+│     ├─ <b>構想.md</b>            <i>← 你看：標題和大綱</i>
+│     ├─ <b>完稿.html</b>          <i>← 你看：雙擊打開、複製、版本紀錄</i>
+│     └─ AI資料/             <i>← AI 的研究筆記和自我檢查</i>
+├─ AI資料/
+│  ├─ 進度.md              <i>← 所有文章做到哪</i>
+│  └─ 設定.md              <i>← 你的讀者、平台、口氣、固定要求（可以自己改）</i>
+├─ 工具箱/                 <i>← 文章結構、平台規則、審稿清單</i>
+├─ AGENTS.md               <i>← AI 的工作規則</i>
+└─ .agents/skills/         <i>← AI 的技能，你的模板也會放這裡</i></pre>
+</div></section>
+
+<section><div class="wrap">
+  <h2><small>QUALITY</small>AI 寫文章的底線</h2>
+  <p class="sub">免費模型能力有限，所以規則寫得很嚴。成品還是要你看過再發。</p>
+  <div class="grid g2">
+    <ul class="clean card">
+      <li>數字、地點、時間只能來自查到的資料或你說的</li>
+      <li>你沒說過的經驗，不會用「我」來寫</li>
+      <li>不整句照抄別人的文章，會附參考資料</li>
+    </ul>
+    <ul class="clean card">
+      <li>公告的日期、原因、價格只用你說的，沒說就留空給你填</li>
+      <li>健康、法律、理財等內容，會在黃色區塊提醒你確認</li>
+      <li>對照「去 AI 腔清單」，改掉罐頭句和大陸用語</li>
+    </ul>
+  </div>
+</div></section>
+
+<section id="faq"><div class="wrap">
+  <h2><small>FAQ</small>常見問題</h2>
+  <details class="faq"><summary>真的免費嗎？</summary><p>OpenCode 和這個資料夾都免費。OpenCode 的免費模型每天有使用次數上限，大約夠寫好幾篇。用完時會看到英文訊息「Free usage limit reached」，不用付費，隔天打開再打「繼續」就好，進度都存在資料夾裡。</p></details>
+  <details class="faq"><summary>我的資料安全嗎？</summary><p>文章都存在你自己的電腦。但部分免費模型會拿對話內容改進模型，所以不要貼客戶個資、密碼或營業機密。</p></details>
+  <details class="faq"><summary>寫出來的文章可以直接發嗎？</summary><p>可以複製就貼，但請先看過一遍，特別是黃色「請確認」區塊。免費模型偶爾會寫錯，發出去的內容由你負責。</p></details>
+  <details class="faq"><summary>可以查網路上最新的資料嗎？</summary><p>預設會用免費的方式抓網頁。想要更穩定的搜尋，選「詳細設定」時 AI 會帶你申請免費的搜尋服務（Tavily，每月 1,000 次免費，不用信用卡）。</p></details>
+  <details class="faq"><summary>不用 OpenCode，用別的 AI 程式可以嗎？</summary><p>資料夾用的是通用格式（AGENTS.md 和技能資料夾），其他會讀這些檔案的 AI 助理程式也能用，但我們主要在 OpenCode 上測試。</p></details>
+  <details class="faq"><summary>一篇文章要開一個新對話嗎？</summary><p>建議這樣做，比較省免費額度。AI 每次開始都會讀進度，不會忘記之前寫過什麼。</p></details>
+</div></section>
+
+<section><div class="wrap">
+  <div class="callout">
+    <h3>準備好了嗎？</h3>
+    <p style="margin:6px 0 14px;color:var(--soft)">裝好 OpenCode、下載資料夾、打一句「開始」。第一篇文章大約 15 分鐘。</p>
+    <a class="btn main" href="https://github.com/b45526/ez-ai-writer/archive/refs/heads/main.zip">⬇ 下載寫作資料夾</a>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  ez-ai-writer 是開源專案，使用 MIT 授權。原始碼與問題回報：<a href="https://github.com/b45526/ez-ai-writer">github.com/b45526/ez-ai-writer</a>
+</div></footer>
+
+</body>
+</html>
